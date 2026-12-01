@@ -12,7 +12,7 @@ LANGUAGES = {
 TEXT = {
     "en": {
         "title": "Deutsch with Krishna",
-        "subtitle": "Learn German numbers, greetings, colors, days of the week, W-questions, and verb forms.",
+        "subtitle": "Learn German numbers, greetings, colors, days of the week, W-questions, verb forms, and family words.",
         "language": "Learning language",
         "topic": "Choose a topic",
         "topics": {
@@ -23,6 +23,7 @@ TEXT = {
             "questions": "W-questions",
             "common_questions": "Common questions",
             "verbs": "Verb forms",
+            "family": "Family",
         },
         "choose": "Choose an item to learn:",
         "number_prompt": "Enter a number from 0 to 199",
@@ -86,10 +87,12 @@ TEXT = {
             "reason": "A reason",
             "choice": "A choice",
         },
+        "family_intro": "A simple family tree — no in-laws:",
+        "family_levels": ["Grandparents", "Parents, aunt, and uncle", "You, siblings, and cousins"],
     },
     "cs": {
         "title": "Němčina s Krišnou",
-        "subtitle": "Uč se německá čísla, pozdravy, barvy, dny v týdnu, otázky s W a tvarování sloves.",
+        "subtitle": "Uč se německá čísla, pozdravy, barvy, dny v týdnu, otázky s W, tvary sloves a členy rodiny.",
         "language": "Jazyk výuky",
         "topic": "Vyber si téma",
         "topics": {
@@ -100,6 +103,7 @@ TEXT = {
             "questions": "Otázky s W",
             "common_questions": "Běžné otázky",
             "verbs": "Tvarování sloves",
+            "family": "Rodina",
         },
         "choose": "Vyber si, co se chceš naučit:",
         "number_prompt": "Zadej číslo od 0 do 199",
@@ -163,10 +167,12 @@ TEXT = {
             "reason": "Důvod",
             "choice": "Výběr",
         },
+        "family_intro": "Jednoduchý rodokmen — bez příbuzných z manželství:",
+        "family_levels": ["Prarodiče", "Rodiče, teta a strýc", "Ty, sourozenci a bratranci/sestřenice"],
     },
     "uk": {
         "title": "Німецька з Крішною",
-        "subtitle": "Вивчай німецькі числа, привітання, кольори, дні тижня, W-питання та форми дієслів.",
+        "subtitle": "Вивчай німецькі числа, привітання, кольори, дні тижня, W-питання, форми дієслів і назви членів родини.",
         "language": "Мова навчання",
         "topic": "Обери тему",
         "topics": {
@@ -177,6 +183,7 @@ TEXT = {
             "questions": "W-питання",
             "common_questions": "Поширені запитання",
             "verbs": "Форми дієслів",
+            "family": "Родина",
         },
         "choose": "Обери, що хочеш вивчити:",
         "number_prompt": "Введи число від 0 до 199",
@@ -240,6 +247,8 @@ TEXT = {
             "reason": "Причина",
             "choice": "Вибір",
         },
+        "family_intro": "Просте генеалогічне дерево — без родичів через шлюб:",
+        "family_levels": ["Бабусі й дідусі", "Батьки, тітка й дядько", "Ти, брати й сестри, двоюрідні брат і сестра"],
     },
 }
 VERB_FORMS = [
@@ -333,6 +342,25 @@ COMMON_QUESTIONS = {
         ("Was macht er gern?", "What does he like doing?", "Co rád dělá?", "Що він любить робити?"),
     ],
 }
+FAMILY_TREE = [
+    [
+        ("der Großvater / Opa", "grandfather", "dědeček", "дідусь"),
+        ("die Großmutter / Oma", "grandmother", "babička", "бабуся"),
+    ],
+    [
+        ("der Vater", "father", "otec", "батько"),
+        ("die Mutter", "mother", "matka", "мати"),
+        ("der Onkel", "uncle", "strýc", "дядько"),
+        ("die Tante", "aunt", "teta", "тітка"),
+    ],
+    [
+        ("ich", "me / I", "já", "я"),
+        ("der Bruder", "brother", "bratr", "брат"),
+        ("die Schwester", "sister", "sestra", "сестра"),
+        ("der Cousin", "male cousin", "bratranec", "двоюрідний брат"),
+        ("die Cousine", "female cousin", "sestřenice", "двоюрідна сестра"),
+    ],
+]
 
 
 def german_number(number: int) -> str:
@@ -532,6 +560,18 @@ elif topic_key == "verbs":
             text["verb_table_headers"][2]: [form[1] for form in VERB_FORMS],
         }
     )
+elif topic_key == "family":
+    st.write(text["family_intro"])
+    translation_column = {"en": 1, "cs": 2, "uk": 3}[language]
+    for level_index, generation in enumerate(FAMILY_TREE):
+        if level_index:
+            st.markdown("<div style='text-align: center'>↓</div>", unsafe_allow_html=True)
+        st.subheader(text["family_levels"][level_index])
+        columns = st.columns(min(len(generation), 4))
+        for index, (german, english, czech, ukrainian) in enumerate(generation):
+            with columns[index % len(columns)].container(border=True):
+                st.markdown(f"**{german}**")
+                st.caption((english, czech, ukrainian)[translation_column - 1])
 else:
     st.write(text["choose"])
     words = LESSONS[topic_key]
